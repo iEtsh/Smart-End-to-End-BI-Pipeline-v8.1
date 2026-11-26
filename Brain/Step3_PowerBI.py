@@ -824,9 +824,10 @@ def card(page, x, y, w, h, measure, title, size=24, t=None):
 
 
 def slicer(page, x, y, w, h, column, title, mode="Dropdown"):
+    # No container title: the slicer's own header already shows the field name (it was written twice before).
     page.add("slicer", x, y, w, h, query={"Values": {"projections": [P("c", column, True)]}},
              objects={"data": [{"properties": {"mode": lit(f"'{mode}'")}}]},
-             vco=container_objects(title=title, shadow=False))
+             vco=container_objects(title=None, shadow=False))
 
 
 def viz(page, vtype, x, y, w, h, roles, title, sort=None, objects=None):
@@ -835,7 +836,7 @@ def viz(page, vtype, x, y, w, h, roles, title, sort=None, objects=None):
 
 
 def header(page, title, subtitle):
-    textbox(page, 0, 0, 1280, 62, [(HDR_PREFIX + title, 22, "bold", "#FFFFFF"), (subtitle, 10, "normal", "#CBD5E1")], bg=NAVY)
+    textbox(page, 0, 0, 1280, HEADER_H, [(HDR_PREFIX + title, 20, "bold", "#FFFFFF"), (subtitle, 10, "normal", "#CBD5E1")], bg=NAVY)
 
 
 LABELS = {"labels": [{"properties": {"show": lit("true")}}]}
@@ -1479,7 +1480,7 @@ def cross_page(B, rel, D_meta, D_S, D_table):
     sl = dims[:2]
     for d in sl:
         p.add("slicer", x, 76, 400, 58, query={"Values": {"projections": [P("c", d, True, D_table)]}},
-              objects={"data": [{"properties": {"mode": lit("'Dropdown'")}}]}, vco=container_objects(title=d, shadow=False))
+              objects={"data": [{"properties": {"mode": lit("'Dropdown'")}}]}, vco=container_objects(title=None, shadow=False))
         x += 420
     if getattr(S, "snap", None):
         slicer(p, x, 76, 400, 58, S.dt, "Snapshot range", mode="Between")
@@ -1494,6 +1495,14 @@ def cross_page(B, rel, D_meta, D_S, D_table):
 MAX_CHARTS = 4           # charts per page (a 2x2 grid); with the KPI row that is at most 5 visual elements
 MAX_CARDS = 4
 MAX_SLICERS = 3
+GAP = 16                 # ONE gap used everywhere: header/filters/cards/charts, vertical and horizontal
+MARGIN = 16              # left, right and bottom margin (same as the gap)
+CONTENT_W = 1280 - 2 * MARGIN        # 1248
+HEADER_H = 76           # dark title band: title + one line under it, fully visible
+TOP_Y = HEADER_H + GAP   # first row under the header
+BOTTOM_Y = 720 - MARGIN  # last row ends here
+SLICER_H = 68
+CARD_H = 72
 MAX_BULLETS = 5
 DATE_LIKE = re.compile(r"(date|time|month|year|quarter|period|captured|snapshot|_at\b|day\b)", re.I)
 STAT_WORDS = re.compile(r"skew|z-?score|iqr|fence|pearson|spearman|\bR2\b|\bstd\b|percentile|moving avg|correlation", re.I)
@@ -1563,7 +1572,7 @@ def set_title(v, text):
 
 
 def _is_header(v):
-    return v["visual"]["visualType"] == "textbox" and v["position"]["y"] == 0 and v["position"]["height"] == 62
+    return v["visual"]["visualType"] == "textbox" and v["position"]["y"] == 0 and v["position"]["height"] == HEADER_H
 
 
 def _cut_header(v, n=70):
@@ -1615,37 +1624,37 @@ def recompose_page(p, used_pairs, used_cards, used_slicers):
     if tables and not charts:
         tables = tables[:2]
     visuals = ([head] if head else [])
-    y = 76
+    y = TOP_Y
     if head:
         _cut_header(head)
     if slicers:
-        w = (1240 - 20 * (len(slicers) - 1)) / len(slicers)
+        w = (CONTENT_W - GAP * (len(slicers) - 1)) / len(slicers)
         for i, v in enumerate(slicers):
-            _place(v, 20 + i * (w + 20), y, w, 52)
+            _place(v, MARGIN + i * (w + GAP), y, w, SLICER_H)
         visuals += slicers
-        y += 66
+        y += SLICER_H + GAP
     if cards:
-        w = (1240 - 20 * (len(cards) - 1)) / len(cards)
+        w = (CONTENT_W - GAP * (len(cards) - 1)) / len(cards)
         for i, v in enumerate(cards):
-            _place(v, 20 + i * (w + 20), y, w, 88)
+            _place(v, MARGIN + i * (w + GAP), y, w, CARD_H)
             set_title(v, _words(_fields(v)[1][0][1], 3) if _fields(v)[1] else "")
         visuals += cards
-        y += 104
-    gap, y1 = 16, 706
+        y += CARD_H + GAP
+    gap, y1 = GAP, BOTTOM_Y
     body = tables if (tables and not charts) else charts
     n = len(body)
     if n:
         if tables and not charts:
             h = (y1 - y - gap * (n - 1)) / n
             for i, v in enumerate(body):
-                _place(v, 20, y + i * (h + gap), 1240, h)
+                _place(v, MARGIN, y + i * (h + gap), CONTENT_W, h)
         else:
             rows = [body[:2], body[2:4]] if n > 2 else [body]
             h = (y1 - y - gap * (len(rows) - 1)) / len(rows)
             for ri, r in enumerate(rows):
-                w = (1240 - gap * (len(r) - 1)) / len(r)
+                w = (CONTENT_W - gap * (len(r) - 1)) / len(r)
                 for ci, v in enumerate(r):
-                    _place(v, 20 + ci * (w + gap), y + ri * (h + gap), w, h)
+                    _place(v, MARGIN + ci * (w + gap), y + ri * (h + gap), w, h)
     for v in body:
         if v["visual"]["visualType"] != "tableEx":
             set_title(v, short_title(v))
@@ -1715,11 +1724,11 @@ def final_insights_page(items, rels):
     header(p, "Key Takeaways", "Automatic, in plain words")
     cs = [(dq, f"Quality {lbl}"[:28], 22, tb) for lbl, tb, b, m, dq in items][:3]
     # compact quality cards (standard width, stacked) on the left, the summary box next to them: nothing is stretched over the whole page
-    cw, ch, cgap = 300, 92, 14
+    cw, ch, cgap = 300, 92, GAP
     for i, (m, t_, sz, tb) in enumerate(cs):
-        card(p, 20, 76 + i * (ch + cgap), cw, ch, m, t_, sz, tb)
+        card(p, MARGIN, TOP_Y + i * (ch + cgap), cw, ch, m, t_, sz, tb)
     left_h = len(cs) * ch + max(len(cs) - 1, 0) * cgap
-    textbox(p, 20 + cw + 20, 76, 1240 - cw - 20, max(left_h, 70 + 44 * len(bullets)),
+    textbox(p, MARGIN + cw + GAP, TOP_Y, CONTENT_W - cw - GAP, max(left_h, 70 + 44 * len(bullets)),
             [("What stands out", 14, "bold", NAVY)] + [(f"-  {b}", 12, "normal", "#1E293B") for b in bullets], bg=CARD, border=True)
     return p
 
@@ -1741,7 +1750,7 @@ def details_combined(entries, n_other):
     p = Page("details", "Details")
     header(p, "Details", "The main tables of the file. Every other table is in the Excel report and the SQLite database"
            + (f" ({n_other} more)" if n_other else ""))
-    gap, top, bottom = 14, 76, 706
+    gap, top, bottom = GAP, TOP_Y, BOTTOM_Y
     SMALL_ROWS = 15
 
     def put_table(x, y, w, h, label, tname, meta, ncols):
@@ -1767,14 +1776,15 @@ def details_combined(entries, n_other):
     if big:
         h = (hb - gap * (len(big) - 1)) / len(big)
         for label, tname, meta in big:
-            put_table(20, y, 1240, h, label, tname, meta, 9)
+            put_table(MARGIN, y, CONTENT_W, h, label, tname, meta, 9)
             y += h + gap
     if small:
         m = len(small)
-        w = (1240 - gap * (m - 1)) / m
+        w = (CONTENT_W - gap * (m - 1)) / m
         ncols = 7 if m == 2 else 5
         for i, (label, tname, meta) in enumerate(small):
-            put_table(20 + i * (w + gap), y, w, hs, label, tname, meta, ncols)
+            put_table(MARGIN + i * (w + gap), y, w, hs, label, tname, meta, ncols)
+        p.keep = True        # recompose() would stack only 2 tables full-width: keep this side-by-side arrangement as built
     return p
 
 
@@ -1790,12 +1800,13 @@ def spec_page(label, tname, meta, pid):
             and c.get("role") in ("dimension", "text") and not NOT_FILTER.search(c["name"])]
     sl = [c["name"] for c in sorted(cand, key=lambda c: (c.get("missing_pct", 0) > 40, c.get("unique") or 0))][:3]
     if sl:
-        w = (1240 - 20 * (len(sl) - 1)) / len(sl)
+        w = (CONTENT_W - GAP * (len(sl) - 1)) / len(sl)
         for i, c in enumerate(sl):
-            p.add("slicer", 20 + i * (w + 20), 76, w, 58, query={"Values": {"projections": [P("c", c, True, tname)]}},
-                  objects={"data": [{"properties": {"mode": lit("'Dropdown'")}}]}, vco=container_objects(title=c, shadow=False))
+            p.add("slicer", MARGIN + i * (w + GAP), TOP_Y, w, SLICER_H, query={"Values": {"projections": [P("c", c, True, tname)]}},
+                  objects={"data": [{"properties": {"mode": lit("'Dropdown'")}}]}, vco=container_objects(title=None, shadow=False))
     keep = [c["name"] for c in cols][:10]
-    p.add("tableEx", 20, 146 if sl else 76, 1240, 560 if sl else 630, query={"Values": {"projections": [P("c", c, False, tname) for c in keep]}},
+    _ty = TOP_Y + SLICER_H + GAP if sl else TOP_Y
+    p.add("tableEx", MARGIN, _ty, CONTENT_W, BOTTOM_Y - _ty, query={"Values": {"projections": [P("c", c, False, tname) for c in keep]}},
           vco=container_objects(title=f"{nice[:40]}  ({meta.get('rows', 0):,} rows)"))
     return p
 
