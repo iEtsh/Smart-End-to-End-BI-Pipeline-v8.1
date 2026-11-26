@@ -1,0 +1,180 @@
+{
+  "header_hints": {
+    "identifier": [
+      "mpn",
+      "part number",
+      "part no",
+      "p n",
+      "pn",
+      "cpn",
+      "sku",
+      "id",
+      "uid",
+      "code",
+      "item number",
+      "item no",
+      "manufacturer part",
+      "serial",
+      "رقم",
+      "كود",
+      "معرف"
+    ],
+    "count_additive": [
+      "qty",
+      "quantity",
+      "stock",
+      "inventory",
+      "units",
+      "units sold",
+      "pcs",
+      "pieces",
+      "available",
+      "on hand",
+      "moq",
+      "count",
+      "number of",
+      "كمية",
+      "عدد"
+    ],
+    "price": [
+      "price",
+      "unit cost",
+      "unit price",
+      "rate per",
+      "سعر"
+    ],
+    "amount": [
+      "revenue",
+      "sales",
+      "amount",
+      "profit",
+      "income",
+      "spend",
+      "spending",
+      "balance",
+      "salary",
+      "payment",
+      "turnover",
+      "cost",
+      "total",
+      "subtotal",
+      "extended",
+      "grand",
+      "مبيعات",
+      "إيراد",
+      "ايراد",
+      "مبلغ",
+      "إجمالي",
+      "اجمالي",
+      "ربح",
+      "تكلفة",
+      "راتب",
+      "قيمة"
+    ],
+    "total": [
+      "total",
+      "subtotal",
+      "extended",
+      "grand",
+      "إجمالي",
+      "اجمالي"
+    ],
+    "duration": [
+      "years",
+      "year to",
+      "yteol",
+      "lead time",
+      "leadtime",
+      "weeks",
+      "days",
+      "months",
+      "hours",
+      "age",
+      "duration",
+      "عمر",
+      "مدة"
+    ],
+    "score": [
+      "risk",
+      "score",
+      "rating",
+      "index",
+      "probability",
+      "confidence",
+      "percentile",
+      "تقييم",
+      "درجة"
+    ],
+    "percent": [
+      "percent",
+      "pct",
+      "%",
+      "tolerance",
+      "yield",
+      "margin",
+      "share",
+      "discount",
+      "rate",
+      "ratio",
+      "نسبة",
+      "خصم",
+      "هامش"
+    ],
+    "status": [
+      "status",
+      "lifecycle",
+      "stage",
+      "compliance",
+      "compliant",
+      "state",
+      "rohs",
+      "reach",
+      "flag"
+    ],
+    "date": [
+      "date",
+      "time",
+      "eol",
+      "ltb",
+      "pcn",
+      "created",
+      "updated",
+      "introduc",
+      "effective",
+      "expir",
+      "release",
+      "تاريخ"
+    ],
+    "ref_list": [
+      "reference",
+      "designator",
+      "refdes",
+      "ref des"
+    ]
+  },
+  "unknown_tokens": [
+    "unknown",
+    "unk",
+    "n/a",
+    "na",
+    "not applicable",
+    "tbd",
+    "unspecified",
+    "undetermined",
+    "not available",
+    "none",
+    "-",
+    "--",
+    "?"
+  ],
+  "date_order_rules": [
+    [
+      "introduc",
+      "eol"
+    ],
+    [
+      "introduc",
+      "ltb"
+    ]
+  ]
+}

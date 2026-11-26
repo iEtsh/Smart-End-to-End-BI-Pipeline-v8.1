@@ -1,0 +1,13 @@
+# Ignore generated outputs and raw test files
+Projects/*
+!Projects/.gitkeep
+Raw_Data/*
+!Raw_Data/.gitkeep
+
+# Ignore Python cache and local learned memory
+__pycache__/
+*.py[cod]
+Brain/learned_types.json
+Brain/generate_stress_tests.py
+Brain/test_semantic.py
+.vscode/
